@@ -1,0 +1,23 @@
+ 2025-09-29 16:26:37,187 746FB503CB28 INFO  --------------------------------------------------
+ 2025-09-29 16:26:37,187 746FB503CB28 INFO  Starting Fail2ban v1.1.0
+ 2025-09-29 16:26:37,189 746FB36BCB38 INFO  Observer start...
+ 2025-09-29 16:26:37,203 746FB503CB28 INFO  Connected to fail2ban persistent database '/config/fail2ban/fail2ban.sqlite3'
+ 2025-09-29 16:26:37,254 746FB503CB28 WARNI New database created. Version '4'
+ 2025-09-29 16:27:40,634 746FB503CB28 INFO  Shutdown in progress...
+ 2025-09-29 16:27:40,635 746FB503CB28 INFO  Observer stop ... try to end queue 5 seconds
+ 2025-09-29 16:27:40,655 746FB36BCB38 INFO  Observer stopped, 0 events remaining.
+ 2025-09-29 16:27:40,696 746FB503CB28 INFO  Stopping all jails
+ 2025-09-29 16:27:40,697 746FB503CB28 INFO  Connection to database closed.
+ 2025-09-29 16:27:40,698 746FB503CB28 INFO  Exiting Fail2ban
+ 2025-09-29 16:27:47,226 7D887A6B8B28 INFO  --------------------------------------------------
+ 2025-09-29 16:27:47,226 7D887A6B8B28 INFO  Starting Fail2ban v1.1.0
+ 2025-09-29 16:27:47,227 7D8878D38B38 INFO  Observer start...
+ 2025-09-29 16:27:47,237 7D887A6B8B28 INFO  Connected to fail2ban persistent database '/config/fail2ban/fail2ban.sqlite3'
+ 2025-09-29 16:31:54,471 7D887A6B8B28 INFO  Reload all jails
+ 2025-09-29 16:31:54,472 7D887A6B8B28 INFO  Reload finished.
+ 2025-09-29 16:46:54,911 7D887A6B8B28 INFO  Shutdown in progress...
+ 2025-09-29 16:46:54,912 7D887A6B8B28 INFO  Observer stop ... try to end queue 5 seconds
+ 2025-09-29 16:46:54,933 7D8878D38B38 INFO  Observer stopped, 0 events remaining.
+ 2025-09-29 16:46:54,973 7D887A6B8B28 INFO  Stopping all jails
+ 2025-09-29 16:46:54,976 7D887A6B8B28 INFO  Connection to database closed.
+ 2025-09-29 16:46:54,976 7D887A6B8B28 INFO  Exiting Fail2ban

@@ -1,0 +1,199 @@
+# Server Sorcery 101 - Docker Infrastructure
+# This compose file creates a 4-container infrastructure for learning DevOps with Docker
+
+services:
+  # Load Balancer Service
+  load-balancer:
+    image: haproxy:2.8-alpine
+    container_name: load-balancer
+    hostname: load-balancer
+    ports:
+      - "8080:80"
+      - "8443:443"
+      - "8404:8404"
+    volumes:
+      - ./configs/haproxy/haproxy.cfg:/usr/local/etc/haproxy/haproxy.cfg:ro
+      - ./logs/haproxy:/var/log/haproxy
+    networks:
+      - server-sorcery-network
+    depends_on:
+      - web-server-1
+      - web-server-2
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "wget", "--quiet", "--tries=1", "--spider", "http://localhost:8080/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 40s
+
+  # Application Server
+  app-server:
+    build:
+      context: ./docker/app-server
+      dockerfile: Dockerfile
+    container_name: app-server
+    hostname: app-server
+    ports:
+      - "3000:3000"
+    volumes:
+      - ./logs/app-server:/var/log/app
+    networks:
+      - server-sorcery-network
+    environment:
+      - NODE_ENV=production
+      - PORT=3000
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:3000/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 40s
+
+  # Web Server 1
+  web-server-1:
+    image: nginx:1.25-alpine
+    container_name: web-server-1
+    hostname: web-server-1
+    ports:
+      - "8081:80"
+    volumes:
+      - ./configs/nginx/nginx1.conf:/etc/nginx/nginx.conf:ro
+      - ./web-content:/usr/share/nginx/html:ro
+      - ./logs/nginx1:/var/log/nginx
+    networks:
+      - server-sorcery-network
+    depends_on:
+      - app-server
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "wget", "--quiet", "--tries=1", "--spider", "http://localhost/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 40s
+
+  # Web Server 2
+  web-server-2:
+    image: nginx:1.25-alpine
+    container_name: web-server-2
+    hostname: web-server-2
+    ports:
+      - "8082:80"
+    volumes:
+      - ./configs/nginx/nginx2.conf:/etc/nginx/nginx.conf:ro
+      - ./web-content:/usr/share/nginx/html:ro
+      - ./logs/nginx2:/var/log/nginx
+    networks:
+      - server-sorcery-network
+    depends_on:
+      - app-server
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "wget", "--quiet", "--tries=1", "--spider", "http://localhost/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 40s
+
+  # Monitoring Service (Bonus Feature)
+  monitoring:
+    image: netdata/netdata:latest
+    container_name: monitoring
+    hostname: monitoring
+    ports:
+      - "19999:19999"
+    volumes:
+      - /proc:/host/proc:ro
+      - /sys:/host/sys:ro
+      - /var/run/docker.sock:/var/run/docker.sock:ro
+    networks:
+      - server-sorcery-network
+    restart: unless-stopped
+    privileged: true
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:19999"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 40s
+
+  # VPN Server (Bonus Feature)
+  vpn-server:
+    image: linuxserver/wireguard:latest
+    container_name: vpn-server
+    hostname: vpn-server
+    ports:
+      - "51820:51820/udp"
+    volumes:
+      - ./configs/wireguard:/config
+      - /lib/modules:/lib/modules:ro
+    networks:
+      - server-sorcery-network
+    environment:
+      - PUID=1000
+      - PGID=1000
+      - TZ=UTC
+    restart: unless-stopped
+    cap_add:
+      - NET_ADMIN
+      - SYS_MODULE
+    sysctls:
+      - net.ipv4.conf.all.src_valid_mark=1
+
+  # Security Scanner (Bonus Feature)
+  security-scanner:
+    image: aquasec/trivy:latest
+    container_name: security-scanner
+    hostname: security-scanner
+    volumes:
+      - ./logs/security:/reports
+    networks:
+      - server-sorcery-network
+    entrypoint: ["/bin/sh", "-c"]
+    command: ["trivy image --format json nginx:1.25-alpine > /reports/scan-results.json"]
+    restart: "no"
+
+  # Intrusion Prevention System (Bonus Feature)
+  fail2ban:
+    image: lscr.io/linuxserver/fail2ban:latest
+    container_name: fail2ban
+    hostname: fail2ban
+    environment:
+      - PUID=1000
+      - PGID=1000
+      - TZ=UTC
+      - VERBOSITY=-vv
+    volumes:
+      - ./configs/fail2ban:/config
+      - ./logs:/logs
+      - /var/log:/var/log:ro
+    ports:
+      - "8083:8080"  # Fail2Ban web interface
+    networks:
+      - server-sorcery-network
+    restart: unless-stopped
+    privileged: true
+    depends_on:
+      - load-balancer
+      - web-server-1
+      - web-server-2
+
+# Custom Network
+networks:
+  server-sorcery-network:
+    driver: bridge
+    ipam:
+      config:
+        - subnet: 172.20.0.0/16
+          gateway: 172.20.0.1
+
+# Named Volumes for persistent data
+volumes:
+  app-data:
+    driver: local
+  logs-data:
+    driver: local
+  config-data:
+    driver: local
